@@ -41,6 +41,12 @@ define view ZCDS_UX403_SADL_00
 
       GrossAmountInTransacCurrency   as GrossAmount,
 
+      case
+        when GrossAmountInTransacCurrency > 10000 then 3
+        when GrossAmountInTransacCurrency > 1000  then 2
+        else 1
+      end                            as GrossAmountCriticality,
+
       NetAmountInTransactionCurrency as NetAmount,
 
       TransactionCurrency            as CurrencyCode,

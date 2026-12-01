@@ -59,15 +59,20 @@ annotate view ZCDS_UX403_SADL_00 with
   @UI.identification: [ { position: 30, label: 'Company Name' } ]
   CustomerName;
   @UI.hidden: true
-  searchurl;
+  SearchURL;
 
-  @UI.selectionField: [ { position: 20 } ]    // keep: Ex08 filter field
+  @UI.selectionField: [ { position: 20 } ] // keep: Ex08 filter field
   CreationDate;
 
-  @UI.lineItem:       [ { position: 40, importance: #HIGH, label: 'Gross Amount' } ]
+  @UI.lineItem:       [ { position:    40,
+                          importance:  #HIGH,
+                          label:       'Gross Amount',
+                          criticality: 'GrossAmountCriticality' } ]
   @UI.identification: [ { position: 40, label: 'Gross Amount' } ]
   @UI.fieldGroup:     [ { qualifier: 'AMOUNT', position: 10, label: 'Gross Amount' } ]
   GrossAmount;
+  @UI.hidden: true
+  GrossAmountCriticality;
 
   @UI.lineItem:       [ { position: 50, importance: #HIGH, label: 'Net Amount' } ]
   @UI.identification: [ { position: 50, label: 'Net Amount' } ]
