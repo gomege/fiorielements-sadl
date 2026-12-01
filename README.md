@@ -181,7 +181,7 @@ In `ZCDS_UX403_SADL_00`, add the new field directly after `GrossAmount`:
       NetAmountInTransactionCurrency as NetAmount,
 ```
 
-> **Not yet verified in the system:** comparing the amount field directly with a number literal. If activation reports a type error, compare a converted value instead, for example `cast( GrossAmountInTransacCurrency as abap.dec(15,2) ) > 10000`.
+> **Verified in the system:** comparing the amount field directly with a number literal activates without errors; no `cast` is needed.
 
 Check (Ctrl+F2), activate (Ctrl+F3) and use the Data Preview (F8): `GrossAmountCriticality` must contain 1, 2 and 3. If one value is missing, adjust the thresholds.
 
@@ -270,6 +270,16 @@ Verify that:
 
 ---
 
+## Lessons Learned
+
+- **Direct comparison works.** `GrossAmountInTransacCurrency > 10000` activates without a `cast`, so the `case` expression can compare the amount field directly with a number literal.
+- **Criticality is data, not a colour.** The CDS view only returns a code (1 = red/negative, 2 = orange/critical, 3 = green/positive). The colour comes from Fiori Elements. Changing the thresholds therefore only touches the CDS view, never the UI annotations.
+- **The criticality property takes a field name.** `criticality: 'GrossAmountCriticality'` is a string that names an element of the view, just like `url: 'SearchURL'` in Ex12. Same rule as before: create the field in the CDS view first, then reference it in the Metadata Extension.
+- **Helper fields stay hidden.** Like `SearchURL`, the technical field `GrossAmountCriticality` gets `@UI.hidden: true` so it does not show up as a column, in the column settings or on the Object Page.
+- **The thresholds are a design choice.** The example values 1000 and 10000 were kept and already give all three colours. The comparison ignores the currency, which is fine for the exercise but would need a currency-aware rule in a real application.
+
+---
+
 ## Bonus Exercise: Colour the Amount in the Object Page Header
 
 *Small extra task, not part of the official course.*
@@ -327,17 +337,17 @@ Fiori Elements application
 
 ## Exercise 13 Status
 
-Planned:
+**Exercise 13 completed.**
 
-- [ ] branch switched and pulled in the development system
-- [ ] thresholds chosen from the sales order data
-- [ ] `GrossAmountCriticality` added to the CDS view (values 1, 2, 3 in Data Preview)
-- [ ] `criticality` added to the `GrossAmount` line item
-- [ ] `GrossAmountCriticality` hidden
-- [ ] CDS view and Metadata Extension activated
-- [ ] backend pushed to GitHub with abapGit
-- [ ] colours validated in the Fiori Elements application
-- [ ] Exercises 07 to 12 regression-tested
+- ✅ branch switched and pulled in the development system
+- ✅ thresholds chosen from the sales order data (1000 / 10000)
+- ✅ `GrossAmountCriticality` added to the CDS view (values 1, 2, 3 in Data Preview)
+- ✅ `criticality` added to the `GrossAmount` line item
+- ✅ `GrossAmountCriticality` hidden
+- ✅ CDS view and Metadata Extension activated
+- ✅ backend pushed to GitHub with abapGit
+- ✅ colours validated in the Fiori Elements application
+- ✅ Exercises 07 to 12 regression-tested
 
 Bonus exercise:
 
