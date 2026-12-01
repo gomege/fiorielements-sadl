@@ -51,15 +51,22 @@ annotate view ZCDS_UX403_SADL_00 with
   @UI.identification: [ { position: 20, label: 'BP ID' } ]
   CustomerID;
 
-  @UI.lineItem:       [ { position:   30,
-                          importance: #HIGH,
-                          label:      'Company Name',
-                          type:       #WITH_URL,
-                          url:        'SearchURL' } ]
+  @UI.lineItem:       [ { position: 30, importance: #HIGH, label: 'Company Name' } ]
   @UI.identification: [ { position: 30, label: 'Company Name' } ]
   CustomerName;
   @UI.hidden: true
   SearchURL;
+
+  @UI.lineItem:       [ { position:   90,
+                          importance: #MEDIUM,
+                          label:      'Website',
+                          type:       #WITH_URL,
+                          url:        'CustomerURL' } ]
+  @UI.identification: [ { position:   35,
+                          label:      'Website',
+                          type:       #WITH_URL,
+                          url:        'CustomerURL' } ]
+  CustomerURL;
 
   @UI.selectionField: [ { position: 20 } ] // keep: Ex08 filter field
   CreationDate;
