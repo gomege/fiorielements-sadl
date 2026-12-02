@@ -20,7 +20,8 @@ The backend objects of a small Sales Order List Report are developed in an SAP s
 
 - Objects are created, changed and activated **in an SAP system** (ADT / Eclipse, SE80, …).
 - abapGit serializes them into `src/`. **Never edit files in `src/` by hand.** abapGit would pull a hand-edited file into the system as-is, and errors only appear when the object is activated.
-- Files outside `src/` (`README.md`, `CLAUDE.md`, `.abapgit.xml`) are not ABAP objects. abapGit ignores them, and they are maintained directly in Git.
+- Files outside `src/` (`README.md`, `.abapgit.xml`, the app folder `fiorielements-FE/`) are not ABAP objects. abapGit ignores them, and they are maintained directly in Git.
+- Claude Code files (`CLAUDE.md`, `.claude/`, `.mcp.json`) are kept **local only** and are never committed.
 
 ---
 
@@ -43,7 +44,22 @@ Backend development is possible in **either** system, and abapGit is the bridge 
 
 The direction is not fixed: whichever system was last changed pushes, and the other one pulls.
 
-The **Fiori Elements application is not part of this repository**. It is a separate project in **SAP Business Application Studio**. It consumes the OData service of whichever SAP system it is connected to (via BTP destination / SAP Cloud Connector, where needed).
+### Fiori Elements application (front end)
+
+| Branches | Where the app is |
+|---|---|
+| `main` up to `ux403-ex13-list-criticality` | Not in this repository. Exercises 07–13 changed only the backend; the app picks up the new annotations from the OData service at runtime. |
+| `mcp-fiori-exploration` and later | In the subfolder **`fiorielements-FE/`** (UI5 app, OData V2 List Report). |
+
+- The app was imported from the former repository `gomege/fiorielements-FE` (now private and archived) **without its Git history**.
+- `fiorielements-FE/` is maintained with **plain Git**, e.g. from SAP Business Application Studio or VS Code. abapGit ignores it.
+- The app consumes the OData service `ZCDS_UX403_SADL_00_CDS` of whichever SAP system it is connected to (via BTP destination / SAP Cloud Connector, where needed).
+- **No system details in Git:** the `ui5*.yaml` files contain placeholders for host, client and destination. Real values go only into untracked `*.personal.yaml` files. See `fiorielements-FE/README.md`.
+
+```text
+src/                 → abapGit (backend, SAP system is the source of truth)
+fiorielements-FE/    → Git     (front end, Git is the source of truth)
+```
 
 ---
 
@@ -111,6 +127,7 @@ One CDS view · One metadata extension · One OData service · One Fiori Element
 - **One active editor per branch.** Do not change the same objects in both systems at the same time. abapGit does not merge ABAP objects: whichever change is pulled last overwrites the other.
 - abapGit marks **local changes that are not on the branch** (diff icon). Push or discard them before pulling.
 - **Only abapGit-generated files in `src/`.** Do not put IDE, workspace or personal files in `src/`. abapGit flags them as unknown files, and they may expose system or user details.
+- **Front-end changes and abapGit pushes on different commits.** abapGit commits only `src/`. Commit front-end changes in `fiorielements-FE/` from BAS or VS Code, and pull before pushing, because abapGit may have pushed to the same branch in the meantime.
 
 ---
 
