@@ -21,15 +21,15 @@ Also recommended alongside it: `@ui5/mcp-server`. (`@cap-js/mcp-server` is for C
 
 ## Open decisions
 
-- [ ] Is the tool approved at SWISS KRONO? Check with Group Information Security / Legal-DPO.
-- [ ] App source: **A** = generate a new local app with the MCP server (recommended), or **B** = copy the existing BAS app into this repo.
+- [x] Is the tool approved at SWISS KRONO? Yes, confirmed by the user on 02.12.2026: official SAP tool, does not affect internal backend data.
+- [x] App source: **B**. The existing BAS app was imported into `fiorielements-FE/` on 02.12.2026 (from `gomege/fiorielements-FE`, branch `ux403-ex06-metadata-extention`, without history, system details replaced by placeholders). See `fiorielements-FE/README.md`.
 
 ## Steps
 
 1. Install the server for this project only, with a pinned version and telemetry off (`SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true`). Keep `.mcp.json` out of git.
 2. Try `search_docs` first (no system access needed), with Ex08–Ex13 topics such as criticality and header facets.
-3. Generate a Fiori Elements app for `ZCDS_UX403_SADL_00_CDS` into `app/`. abapGit only reads `src/`. This needs a saved system connection (VS Code extension *Connection Manager for SAP Systems*) or a `metadata.xml` from `/sap/opu/odata/sap/ZCDS_UX403_SADL_00_CDS/$metadata`.
-4. Change the app with the three modification tools, for example enable initial load or add a page. Compare with the BAS app.
+3. Use the app in `fiorielements-FE/`: refresh `webapp/localService/metadata.xml` and the annotation file from the current service (Ex13 state), then test with `npm run start-mock`. Real backend values go only into an untracked `*.personal.yaml`.
+4. Change the app with the three modification tools, for example enable initial load or add a page.
 5. Replace this file with a `README.md` in the usual exercise structure.
 
 ## Notes
