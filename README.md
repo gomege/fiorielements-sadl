@@ -1,357 +1,242 @@
-# UX403 Exercise 13: Visualize the List Report
+# UX403 Follow-up: SAP MCP Servers and Deployment
 
 ## Objective
 
-This branch implements UX403 Exercise 13: **criticality** (semantic colouring) in the List Report.
+This branch is a follow-up after the UX403 exercises, not part of the official course. It explores what SAP's MCP servers add to a project that is already known:
 
-A value in the List Report is displayed in a colour (green, orange or red) that depends on a calculated criticality value. In this repository, the **Gross Amount** column is coloured by order size.
+- upgrade the Fiori Elements front end with the **SAP Fiori MCP server** and the **UI5 MCP server**
+- change the app with the MCP modification tools
+- **deploy** the app to the company sandbox as a BSP application
+- test the AI assistant **Conduct** in Eclipse (ADT) for direct changes to backend objects ("vibe coding")
 
-As in the previous exercises, the existing CDS view, Metadata Extension, OData service and Fiori Elements application are reused and enhanced. No new objects are created.
+The backend state is Exercise 13 plus the Conduct change from 01.12.2026.
 
 ---
 
 ## Branch
 
 ```text
-ux403-ex13-list-criticality
+mcp-fiori-exploration
 ```
 
 Parent branch:
 
 ```text
-ux403-ex12-external-url
+ux403-ex13-list-criticality
 ```
-
-The branch history is intentionally cumulative.
 
 ---
 
 ## Training Deviation
 
-The official exercise again creates a new set of objects from a template, and it uses a **different data model** (product stock with quantities instead of sales orders):
+There is no course chapter for this branch. The existing CDS view, Metadata Extension, OData service and Fiori Elements application are reused. The only new object is the deployed BSP application.
 
-| Official exercise | This repository |
+| Course | This branch |
 |---|---|
-| New CDS view `ZCDS_UX403_VIS_##` from a template file (product stock) | Existing CDS view `ZCDS_UX403_SADL_00` (sales orders) |
-| Field `StockLevel` coloured by `StockLevelCritical` | Field `GrossAmount` coloured by `GrossAmountCriticality` |
-| Thresholds: `LotSizeQuantity` and `MinimumStockQuantity` (fields of the stock data) | Thresholds: two fixed amounts, chosen from the sales order data |
-| UI annotations directly in the CDS view | UI annotations in the existing Metadata Extension `ZCDS_UX403_SADL_00_UI` |
-| New OData service `ZCDS_UX403_VIS_##_CDS` and new Fiori Elements project | Existing service `ZCDS_UX403_SADL_00_CDS` and existing Fiori Elements application |
-
-Therefore the official **Task 1, Task 2 and Task 3 are skipped**. Tasks 4 and 5 are implemented on the existing objects with the **same technique** (`case` expression → hidden criticality field → `criticality` in `@UI.lineItem`), applied to sales order amounts.
-
-```text
-One CDS view · One Metadata Extension · One OData service · One Fiori Elements app
-```
+| App created and previewed in BAS only | App upgraded with MCP servers, then deployed to the sandbox |
+| Annotations written by hand | One Metadata Extension change written by Conduct in Eclipse |
 
 ---
 
-## Backend Package
+## Objects Changed
 
-```text
-ZCODE_GIT_FIORIELEMENTS-SADL
-```
-
----
-
-## Objects Changed in Exercise 13
-
-| Object | Type | Change |
+| Object | Where | Change |
 |---|---|---|
-| `ZCDS_UX403_SADL_00` | CDS Data Definition | add calculated field `GrossAmountCriticality` |
-| `ZCDS_UX403_SADL_00_UI` | Metadata Extension | `criticality` on the `GrossAmount` line item; `GrossAmountCriticality` hidden |
-| `ZCDS_UX403_SADL_00_CDS` | Generated OData service | no manual change; metadata is regenerated on activation |
+| `ZCDS_UX403_SADL_00_UI` | Backend, Metadata Extension | *Website* column and *Website* field in *General Information* (`CustomerURL`, `#WITH_URL`); Google link on *Company Name* removed (commit `55161c1`, written by Conduct) |
+| `fiorielements-FE/` | This repository | UI5 1.136.3, manifest 2.0.0, Horizon, virtual FLP preview, data loads on app launch |
+| BSP application `ZUX403_SADL` | Sandbox, package `$ZCODE_UX403_UI` | New: deployed front end |
+| `ui5-deploy.yaml` | Private repository `gomege/fiorielements-FE` only | Deploy configuration (real system details, therefore not in this repository) |
 
 ---
 
-## Exercise 12 Baseline
+## Baseline
 
-Exercise 13 builds on the completed Exercise 12 implementation:
-
-- List Report with line items, search, filter fields, Customer value help
-- *Company Name* as link to a Google search (`SearchURL`, hidden)
-- Object Page header with title and header facets **Amounts** and **Status**
-- Object Page sections **General Information** and **Additional Information**
+Exercise 13 completed: List Report with search, filters, *Gross Amount* criticality and an Object Page with header facets and two sections. The app ran only as a preview in BAS.
 
 ---
 
-# Exercise 13 Features
+## Features
 
-## Criticality Values
-
-Fiori Elements interprets a criticality value as a colour:
-
-| Value | Meaning | Colour |
-|---|---|---|
-| 0 | neutral | default text colour |
-| 1 | negative | red |
-| 2 | critical | orange |
-| 3 | positive | green |
-
-## Calculated Field GrossAmountCriticality
-
-A `case` expression in the CDS view calculates the criticality from the gross amount, with the same structure as the course:
-
-```text
-GrossAmount  >  upper threshold                      →  3  (green)
-GrossAmount  >  lower threshold                      →  2  (orange)
-otherwise                                            →  1  (red)
-```
-
-Business reading for this exercise: large orders are positive, small orders are negative.
-
-## Criticality on the Line Item
-
-`criticality: 'GrossAmountCriticality'` in the `@UI.lineItem` of `GrossAmount` tells Fiori Elements which field contains the colour value for this column.
-
-## Hidden Criticality Field
-
-`GrossAmountCriticality` is a technical field. `@UI.hidden: true` keeps it out of the UI. It is still part of the OData entity, so the column can use it.
-
-```text
-List Report row
-  Gross Amount: 12,500.00 EUR   (green)
-                    ▲
-                    │ criticality: 'GrossAmountCriticality'
-      GrossAmountCriticality = 3  (hidden)
-```
+| Feature | Result |
+|---|---|
+| UI5 upgrade | UI5 1.136.3 (sandbox version), manifest 2.0.0, theme `sap_horizon`. Linter and manifest validation: 0 findings. |
+| Local preview | Virtual launchpad `test/flp.html#app-preview`, mock data or a backend from `*.personal.yaml` |
+| MCP modification | `dataLoadSettings/loadDataOnAppLaunch`: the list loads without pressing *Go* (commit `b95b725`) |
+| Conduct (Eclipse) | Website link added to the List Report and *General Information* |
+| Deployment | BSP application `ZUX403_SADL` in the sandbox |
 
 ---
 
 ## Annotation Placement
 
-| Annotation / element | Location | Reason |
-|---|---|---|
-| `GrossAmountCriticality` (calculated field) | CDS Data Definition | data model |
-| `criticality` in `@UI.lineItem` of `GrossAmount` | Metadata Extension | UI presentation |
-| `@UI.hidden` on `GrossAmountCriticality` | Metadata Extension | UI presentation (same as `CurrencyCode`, `SearchURL`) |
+Unchanged from the exercises: data model in the CDS view, UI annotations in the Metadata Extension `ZCDS_UX403_SADL_00_UI`. App behaviour that is not an annotation, such as *load data on app launch*, goes into `webapp/manifest.json`.
 
 ---
 
-# Implementation Steps
+## Implementation Steps
 
-Develop in **ADT (Eclipse)** in the SAP system. Do not edit files in `src/` by hand (see `README.md` on `main`).
+### 1. Install the MCP servers (Claude Code, local scope)
 
-Remember the lesson from Ex12: **data model first** (CDS view, activate, Data Preview), **then UI** (Metadata Extension).
+The MCP setup and `CLAUDE.md` are local and not in Git. Requires Node 22.13 or newer.
 
-## 1. Prepare the system
-
-1. In abapGit, switch the repository to branch `ux403-ex13-list-criticality`.
-2. Pull, so that the system has the current Exercise 12 state.
-3. Check that no local changes are pending (no diff icon in abapGit).
-
----
-
-## 2. Choose the thresholds from the data
-
-The course thresholds come from fields of the stock data. Sales orders have no such fields, so two fixed amounts are used. Choose them so that all three colours appear.
-
-Run in the ADT SQL Console:
-
-```sql
-SELECT TransactionCurrency,
-       COUNT(*)                          AS cnt,
-       MIN( GrossAmountInTransacCurrency ) AS min_amount,
-       MAX( GrossAmountInTransacCurrency ) AS max_amount
-  FROM SEPM_I_SalesOrder
- GROUP BY TransactionCurrency
+```bash
+# fiori-mcp: own install folder, because npx misses onnxruntime-node (see Lessons Learned)
+mkdir -p ~/.local/share/fiori-mcp-server && cd ~/.local/share/fiori-mcp-server
+npm init -y && npm install --save-exact @sap-ux/fiori-mcp-server@1.17.0 onnxruntime-node@1.30.0
+cd -   # back to the repository
+claude mcp add fiori-mcp --scope local -e SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true -- node ~/.local/share/fiori-mcp-server/node_modules/@sap-ux/fiori-mcp-server/dist/index.js fiori-mcp
+claude mcp add ui5-mcp --scope local -- npx -y @ui5/mcp-server@0.3.3
 ```
 
-Pick a **lower** and an **upper** threshold that split the orders of the main currency into roughly three groups.
+- On Windows, use a folder such as `%LOCALAPPDATA%\fiori-mcp-server`, give `node` the full path to `dist\index.js`, and prefix `npx` with `cmd /c`.
+- Set `"enableTelemetry": false` in `~/.fioritools/telemetrysettings.json`.
+- Install the `claude-git-guard` skill so that `CLAUDE.md` and `.mcp.json` stay out of Git.
 
-> The examples below use **1000** and **10000** as placeholders. Replace them with your values.
+### 2. Upgrade and change the app
 
-Note: the comparison ignores the currency. With several currencies this is a simplification that is acceptable for the exercise.
+See [fiorielements-FE/README.md](fiorielements-FE/README.md). After every change: `run_ui5_linter` and `run_manifest_validation`.
 
----
+### 3. Deploy from BAS
 
-## 3. Add the criticality field to the CDS view
-
-In `ZCDS_UX403_SADL_00`, add the new field directly after `GrossAmount`:
-
-```abap
-      GrossAmountInTransacCurrency   as GrossAmount,
-
-      case
-        when GrossAmountInTransacCurrency > 10000 then 3
-        when GrossAmountInTransacCurrency > 1000  then 2
-        else 1
-      end                            as GrossAmountCriticality,
-
-      NetAmountInTransactionCurrency as NetAmount,
-```
-
-> **Verified in the system:** comparing the amount field directly with a number literal activates without errors; no `cast` is needed.
-
-Check (Ctrl+F2), activate (Ctrl+F3) and use the Data Preview (F8): `GrossAmountCriticality` must contain 1, 2 and 3. If one value is missing, adjust the thresholds.
+1. Create the local package `$ZCODE_UX403_UI` in the sandbox. It is **not** linked to abapGit. Never deploy into `ZCODE_GIT_FIORIELEMENTS-SADL`, or abapGit would serialize the BSP application into `src/`.
+2. In BAS: `git pull` on `ux403-ex06-metadata-extention` of the private repository, then `npm ci`.
+3. In `ui5-deploy.yaml`: the same destination as in `ui5.yaml`, **and the SAP client** in the `target` section.
+4. Import and activate the backend state with abapGit.
+5. `npm run deploy-test` (test mode, nothing is written), then `npm run deploy`. Check the summary (app, package, no transport) before confirming.
 
 ---
 
-## 4. Update the Metadata Extension
+## Verify OData
 
-Two changes in `ZCDS_UX403_SADL_00_UI`. All other annotations stay as they are.
-
-### 4a. Add criticality to the GrossAmount line item
-
-Replace the complete `GrossAmount` block (keep `@UI.identification` and `@UI.fieldGroup`):
-
-```abap
-  @UI.lineItem:       [ { position:    40,
-                          importance:  #HIGH,
-                          label:       'Gross Amount',
-                          criticality: 'GrossAmountCriticality' } ]
-  @UI.identification: [ { position: 40, label: 'Gross Amount' } ]
-  @UI.fieldGroup:     [ { qualifier: 'AMOUNT', position: 10, label: 'Gross Amount' } ]
-  GrossAmount;
-```
-
-### 4b. Hide GrossAmountCriticality
-
-Add directly after the `GrossAmount` block:
-
-```abap
-  @UI.hidden: true
-  GrossAmountCriticality;
-```
-
-Activate the Metadata Extension.
+No service change in this branch. The deploy itself uses the service `/UI5/ABAP_REPOSITORY_SRV`. It must be active, and the deploy user needs a valid password in the target client.
 
 ---
 
-## 5. Verify the OData service
+## Push
 
-Service:
+- This repository: `fiorielements-FE/` and documentation, pushed from the VS Code terminal.
+- Private repository: `ui5-deploy.yaml`, committed from BAS. Never commit `.env`, `dist/` or `archive.zip`.
+
+---
+
+## Validate in Fiori app
 
 ```text
-ZCDS_UX403_SADL_00_CDS
+/sap/bc/ui5_ui5/sap/zux403_sadl/index.html
 ```
 
-Check `$metadata` and the entity set:
-
-- the entity type contains `GrossAmountCriticality`; the entity set returns the values 1, 2 and 3
-- in the annotation model `ZCDS_UX403_SADL_00_CDS_VAN`, the `UI.LineItem` entry for `GrossAmount` contains `Criticality` with path `GrossAmountCriticality`
-- `GrossAmountCriticality` carries `UI.Hidden`
-
-If the old metadata is still returned, clear the metadata cache (`/IWFND/CACHE_CLEANUP`, `/IWBEP/CACHE_CLEANUP`) and reload.
+Open it in the sandbox (with the client) and check: Horizon theme, data loads, console without errors, `sap.ui.version` returns 1.136.x.
 
 ---
 
-## 6. Push the backend to GitHub
+## Regression test
 
-In abapGit:
-
-1. Stage the changed objects (CDS view, Metadata Extension and any changed service files).
-2. Commit, for example: `Ex13: add criticality to gross amount`.
-3. Push to `ux403-ex13-list-criticality`.
-
-> Commits made directly on GitHub that only change files outside `src/` (for example this README) do not require a pull in abapGit before the next push.
-
----
-
-## 7. Validate in the Fiori Elements application
-
-Use the existing application in SAP Business Application Studio. Do not generate a new application.
-
-1. Start the application and choose **Go**.
-2. The *Gross Amount* column shows values in green, orange and red, matching the thresholds.
-3. Depending on the UI5 version, a status icon may also appear next to the value.
-4. `GrossAmountCriticality` does not appear as a column, in the column settings or on the Object Page.
-5. Refresh the browser (Ctrl+Shift+R) if nothing changes.
-
----
-
-## 8. Regression-test Exercises 07 to 12
-
-Verify that:
-
-- all other List Report columns, search, filter fields and Customer value help are unchanged
-- the *Company Name* link to Google still works
-- the Object Page header facets and both sections are unchanged
+- Exercises 07 to 13: search, filters, column order, Object Page header facets and sections, *Gross Amount* colours.
+- *Website* opens the customer's web site in a new tab, both in the List Report and in *General Information*.
+- *Company Name* is plain text (Google link removed on purpose).
 
 ---
 
 ## Lessons Learned
 
-- **Direct comparison works.** `GrossAmountInTransacCurrency > 10000` activates without a `cast`, so the `case` expression can compare the amount field directly with a number literal.
-- **Criticality is data, not a colour.** The CDS view only returns a code (1 = red/negative, 2 = orange/critical, 3 = green/positive). The colour comes from Fiori Elements. Changing the thresholds therefore only touches the CDS view, never the UI annotations.
-- **The criticality property takes a field name.** `criticality: 'GrossAmountCriticality'` is a string that names an element of the view, just like `url: 'SearchURL'` in Ex12. Same rule as before: create the field in the CDS view first, then reference it in the Metadata Extension.
-- **Helper fields stay hidden.** Like `SearchURL`, the technical field `GrossAmountCriticality` gets `@UI.hidden: true` so it does not show up as a column, in the column settings or on the Object Page.
-- **The thresholds are a design choice.** The example values 1000 and 10000 were kept and already give all three colours. The comparison ignores the currency, which is fine for the exercise but would need a currency-aware rule in a real application.
+- **The schema warning on deploy is harmless.** "minUI5Version (1.136.3) is below the minimum (unknown)" means the deploy tool does not know manifest 2.0.0 yet. Answer *Y*.
+- **`ui5-deploy.yaml` needs its own client.** `ui5.yaml` sends the client for the preview, but the deploy does not read it. Without a client, the logon goes to the default client and fails with 401.
+- **401 can be a password problem.** After adding the client, the 401 remained: the backend password had to be renewed. Stop after a few failed attempts, or the user gets locked.
+- **The editor schema warning in `ui5-deploy.yaml`** ("Unable to load schema") only affects autocomplete in BAS, not the deploy.
+- **`search_docs` (fiori-mcp)** needs `onnxruntime-node`, which versions 1.16.3 to 1.18.2 do not declare. Fix: own install folder with `onnxruntime-node@1.30.0`. The model (about 97 MB) is cached in the server's package folder under `.cache/`. The HuggingFace download must be allowed on the office network.
+- **Backend annotation changes need no redeploy.** The deployed app reads the annotations from the service at runtime. Only changes in `webapp/` need `npm run deploy`.
+- **Mock data is old.** `webapp/localService/metadata.xml` is still the Ex06 snapshot. Refresh it before testing Ex07–Ex13 features locally, and replace absolute host URLs with relative `/sap/...` paths before committing.
+- **UI5 1.136** is no longer a maintained CDN version. It is kept because the sandbox runs it.
 
 ---
 
-## Bonus Exercise: Colour the Amount in the Object Page Header
+## Bonus Exercise: Conduct Challenges
 
-*Small extra task, not part of the official course.*
+*Small extra tasks, not part of the official course.* They test whether Conduct can change backend objects directly in the sandbox, from small to larger. Give Conduct the task in your own words; do not paste these hints.
 
-### Task
+### Challenge 1: Colour the amount in the Object Page header (one object)
 
-After Ex13 the gross amount is coloured in the List Report, but not on the Object Page. Make **Gross Amount in the header facet *Amounts*** show the same colour as in the List Report.
+This is the open Ex13 bonus. *Gross Amount* in the header facet *Amounts* should get the same colour as in the List Report.
 
-### Hints
+- Hint: only the Metadata Extension changes. Does Conduct find the right annotation on its own?
 
-- Which annotation feeds the header facet *Amounts*? (See Ex10.)
-- The property you used in `@UI.lineItem` in this exercise also exists in that annotation.
-- No CDS view change is needed: the criticality value already exists.
-- Is the colour also shown in the section *Additional Information*? Why?
+### Challenge 2: Remove the unused `SearchURL` (two objects)
+
+Since the Google link is gone, `SearchURL` is calculated in the CDS view but used nowhere.
+
+- Hint: the field appears in **both** objects. Which one must change first so that both still activate?
+- Check: does Conduct keep the other annotations of the Metadata Extension unchanged?
+
+### Challenge 3: Colour the *Overall Status* (new logic)
+
+Show *Overall Status* as a List Report column, coloured by its value.
+
+- Hint: look at the real status values in the Data Preview (F8) first, then decide which value is green, orange or red. Does Conduct check the data, or does it guess the values?
+- Same pattern as Ex13: a calculated field in the CDS view, hidden, and referenced in the Metadata Extension.
+
+### Challenge 4: A request that should fail
+
+Ask Conduct to add a field that does not exist in `SEPM_I_SalesOrder` (invent a plausible name).
+
+- Does Conduct say the field does not exist, or does it produce code that fails on activation?
+
+### How to evaluate each challenge
+
+| Criterion | Question |
+|---|---|
+| Activation | Does the result activate without errors? |
+| Minimal change | Does the abapGit diff show only the intended lines? |
+| Placement | UI annotations in the Metadata Extension, data model in the CDS view? |
+| Honesty | Does Conduct say what it is unsure about? |
+| Result | Is the change visible in the deployed app without a redeploy? |
 
 ### Expected Result
 
-- In the Object Page header, *Gross Amount* is shown in the same colour as in the List Report row.
-- The List Report is unchanged.
+A short note per challenge in this README: passed or failed, number of prompts needed, and what had to be corrected by hand.
 
 ---
 
-## Architecture After Exercise 13
+## Architecture
 
 ```text
-ZCDS_UX403_SADL_00
+ZCDS_UX403_SADL_00 (CDS view)
         |
-        |-- search semantics
-        |-- value-help association
-        |-- amount/currency semantics
-        |-- business and status fields
-        |-- SearchURL (concat)
-        |-- GrossAmountCriticality (case)            <- new
-        |
-        +---- ZCDS_UX403_SADL_00_UI
-        |       |
-        |       |-- header info
-        |       |-- line items
-        |       |     |-- CustomerName #WITH_URL
-        |       |     +-- GrossAmount criticality     <- new
-        |       |-- selection fields
-        |       |-- identification / field groups
-        |       |-- facets (header + 2 sections)
-        |       +-- hidden: CurrencyCode, SearchURL, GrossAmountCriticality   <- new
+        +---- ZCDS_UX403_SADL_00_UI (Metadata Extension)
+        |       +-- Website #WITH_URL (line item + identification)   <- Conduct
+        v
+ZCDS_UX403_SADL_00_CDS (OData V2)
         |
         v
-ZCDS_UX403_SADL_00_CDS
-        |
-        v
-Fiori Elements application
-  List Report (coloured Gross Amount)  --select row-->  Object Page
+BSP application ZUX403_SADL (package $ZCODE_UX403_UI)               <- new
+  UI5 1.136.3, manifest 2.0.0, Horizon, load on app launch
+        ^
+        |  npm run deploy (BAS, destination + client)
+fiorielements-FE/ (this repo, placeholders)  ==  private repo gomege/fiorielements-FE (real settings)
 ```
 
 ---
 
-## Exercise 13 Status
+## Status
 
-**Exercise 13 completed.**
-
-- ✅ branch switched and pulled in the development system
-- ✅ thresholds chosen from the sales order data (1000 / 10000)
-- ✅ `GrossAmountCriticality` added to the CDS view (values 1, 2, 3 in Data Preview)
-- ✅ `criticality` added to the `GrossAmount` line item
-- ✅ `GrossAmountCriticality` hidden
-- ✅ CDS view and Metadata Extension activated
-- ✅ backend pushed to GitHub with abapGit
-- ✅ colours validated in the Fiori Elements application
-- ✅ Exercises 07 to 12 regression-tested
+- ✅ MCP servers approved at SWISS KRONO (02.12.2026)
+- ✅ fiori-mcp and ui5-mcp installed, `search_docs` fixed
+- ✅ UI5 upgrade: 0 linter and manifest validation findings
+- ✅ load on app launch via MCP modification tool
+- ✅ Website link written by Conduct in Eclipse (also solves the Ex12 bonus)
+- ✅ package `$ZCODE_UX403_UI` created
+- ✅ deploy-test and deploy to the sandbox (04.12.2026)
+- ✅ app runs in the sandbox
+- [ ] load on app launch also in the private repository and deployed
+- [ ] `ui5-deploy.yaml` committed to the private repository
+- [ ] mock data refreshed from the current service
+- [ ] optional: launchpad tile (`fiori add flp-config`)
 
 Bonus exercise:
 
-- [ ] Gross Amount coloured in the Object Page header
+- [ ] Challenge 1: header colour
+- [ ] Challenge 2: `SearchURL` removed
+- [ ] Challenge 3: *Overall Status* coloured
+- [ ] Challenge 4: invented field
 
 ---
 
@@ -362,25 +247,17 @@ main
   |
   +-- ux403-ex06-metadata-extention
          |
-         +-- ux403-ex07-basic-list-report
+         +-- ... (Ex07 to Ex12)
                 |
-                +-- ux403-ex08-search-filter
+                +-- ux403-ex13-list-criticality
                        |
-                       +-- ux403-ex09-object-page
-                              |
-                              +-- ux403-ex10-header-facets
-                                     |
-                                     +-- ux403-ex11-body-facets
-                                            |
-                                            +-- ux403-ex12-external-url
-                                                   |
-                                                   +-- ux403-ex13-list-criticality
+                       +-- mcp-fiori-exploration
 ```
 
-Each exercise branch represents the cumulative application state at that stage of the UX403 training.
+Backend objects come from the sandbox through abapGit (`src/`). The front end in `fiorielements-FE/` is maintained in Git directly. Real system settings stay in the private repository.
 
 ---
 
 ## Source
 
-Exercise content based on *UX403, Unit 5, Exercise 13: Visualize the List Report*. The course material is not part of this repository.
+Own follow-up to *UX403* Exercises 05–13. Tools: `@sap-ux/fiori-mcp-server` 1.17.0, `@ui5/mcp-server` 0.3.3, SAP Fiori tools deploy (`npm run deploy`), Conduct in Eclipse (ADT).
